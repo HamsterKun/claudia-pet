@@ -172,6 +172,17 @@ const root = path.resolve(__dirname, '..');
       const anim = await page.locator('#body').evaluate(el => ({ name: getComputedStyle(el).animationName, count: getComputedStyle(el).animationIterationCount }));
       assert.equal(anim.name, `${intro}, ${loop}`, p); assert.equal(anim.count, '1, infinite', p);
     }
+    // 2026-11-29 Linux（Qt WebEngine）：被脚本暂停过的 CSS 动画在类名去掉后还留在身上，换回视频后被时间表推着一直上下抖。
+    // 这里给已取消的动画设时间，造一个同样留在身上的（Qt 里不用这一步也会留下）；换掉类名后要被清掉、人不再变形
+    await page.evaluate(() => setPose('stagger', true));
+    await page.waitForFunction(() => bodyAnimations.size > 0);
+    const stale = await page.evaluate(async () => {
+      const el = $('body'), [a] = bodyAnimations.keys();
+      el.className = ''; getComputedStyle(el).transform; a.currentTime = 300;
+      await new Promise(r => setTimeout(r, 120));
+      return { left: el.getAnimations().map(x => x.animationName), clocks: bodyAnimations.size, transform: getComputedStyle(el).transform };
+    });
+    assert.deepEqual(stale, { left: [], clocks: 0, transform: 'none' }, 'a body loop from the previous pose must not stay on her');
     await page.evaluate(() => {
       petMotion.begin({ id: 99, x: 600, y: 300, downX: 700, downY: 400, px: 700, py: 400, time: 0,
         enabled: true, physics: DshPhysics.DEFAULT_PHYSICS, bounds: { minX: 0, minY: 0, maxX: 1600, maxY: 900 } });

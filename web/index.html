@@ -1073,6 +1073,8 @@ function bodyTick(now) {
   bodyNext = deadline + (Math.floor((now + .1 - deadline) / BODY_FRAME) + 1) * BODY_FRAME
   for (const [animation, clock] of bodyAnimations) {
     if (animation.pending) continue
+    // 已经被取消的别再设时间：给取消了的动画设 currentTime 会把它复活成脱离样式的动画，一直留在身上
+    if (animation.playState === 'idle') { bodyAnimations.delete(animation); continue }
     clock.start ??= now
     animation.currentTime = clock.time + now - clock.start
   }
@@ -1089,12 +1091,27 @@ function updateBodyClock() {
   if (needsFrame && !bodyRaf) bodyRaf = requestAnimationFrame(bodyLoop)
   if (!needsFrame && bodyRaf) { cancelAnimationFrame(bodyRaf); bodyRaf = 0 }
 }
+// 元素样式里已经不用的 CSS 动画：取消掉，不交给上面的时间表。Qt WebEngine（PySide6 6.9 自带的 Chromium 140）里，
+// 被脚本 pause() 过的 CSS 动画在类名去掉以后不会自己消失，还留在 getAnimations() 里；原来照旧每帧推它，
+// 换回视频以后人还带着上一个静态姿态的晃动（碰边的 wobble、待机图的 bob……）一直上下抖（2026-11-29 Linux：甩一次以后开始抖）
+function dropStaleCss(animations) {
+  const names = new Map()
+  return animations.filter(a => {
+    const el = a instanceof CSSAnimation && !a.effect?.pseudoElement ? a.effect?.target : null
+    if (!el) return true
+    if (!names.has(el)) names.set(el, new Set(getComputedStyle(el).animationName.split(',').map(s => s.trim())))
+    if (names.get(el).has(a.animationName)) return true
+    a.cancel()
+    return false
+  })
+}
 function refreshBodyAnimations() {
   const active = new Set()
   if (!pageHidden) {
     const body = $('body'), cards = $('cards')
-    const animations = cards.getAnimations({ subtree: true })
-    if (!document.documentElement.classList.contains('clicking')) animations.push(...body.getAnimations())
+    const animations = dropStaleCss(cards.getAnimations({ subtree: true }))
+    const own = dropStaleCss(body.getAnimations())   // 点击 Q 弹时也清：不交给时间表，但留下来的同样会定在身上
+    if (!document.documentElement.classList.contains('clicking')) animations.push(...own)
     for (const animation of animations) {
       if (!(animation instanceof CSSAnimation) || animation.effect.getComputedTiming().iterations !== Infinity) continue
       active.add(animation)
