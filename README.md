@@ -2,14 +2,15 @@
 
 <img src="icon/AppIcon.png" width="144" alt="claudia 抱着 Clawd 的图标">
 
-claudia-pet 是一个 Windows 上的 Claude 桌宠（也有 Linux 版，见 [linux/README.md](linux/README.md)；macOS 有社区维护的版本，见下方[其他平台](#其他平台)）。桌宠的名字叫 claudia，她待在 Claude 桌面端的窗口里（也可以放到桌面上），跟着 Claude Code 的工作状态做动作，陪你聊天、写代码。
+claudia-pet 是一个 Claude 的桌宠，Windows 和 Linux 都能用（Linux 版见 [linux/README.md](linux/README.md)；macOS 有社区维护的版本，见下方[其他平台](#其他平台)）。桌宠的名字叫 claudia：双击就出来，平时待在桌面上，不装 Claude 桌面端也能用；开着 Claude 桌面端的话，也可以让她贴在窗口里、跟着窗口走。接上 Claude Code，她会跟着 Claude 的工作状态做动作，陪你聊天、写代码。
 
 本项目基于 [CrossPet](https://github.com/lokicorvus/crosspet)（lokicorvus）修改而来，并参考了 [dsh-pet](https://github.com/PC2005-cloud/dsh-pet)（PC2005-cloud）。代码、立绘、图标各自的来源和授权写在本文末尾的「来源与授权」和 [NOTICE.md](NOTICE.md) 里。这是非官方同人项目，与 Anthropic 无关。
 
 ## 她会做什么
 
-- **跟着 Claude 窗口**：在 Claude 窗口上方一层，不置顶，别的窗口能盖住她；Claude 最小化时她跟着藏起来，Claude 关掉后她也退出，下次打开 Claude 再出来。
-- **也可以待在桌面上，还能多开**：每一只可以选待在 Claude 窗口里还是桌面上；最多同时开 5 只，各有各的名字、大小和位置，闲着时各做各的动作（见下文「待在哪和多开」）。
+- **待在桌面上**：双击就出来，不需要 Claude 桌面端；默认在最上面，全屏看视频、放 PPT 时自动让开，也可以开鼠标穿透，点击直接落到后面的窗口。
+- **也可以贴在 Claude 窗口里**：在 Claude 窗口上方一层，不置顶，别的窗口能盖住她；窗口挪到哪她跟到哪，Claude 最小化时她跟着藏起来。
+- **能多开**：最多同时开 5 只，每一只可以选待在桌面上还是 Claude 窗口里，各有各的名字、大小和位置，闲着时各做各的动作（见下文「运行方式」「待在哪和多开」）。
 - **跟着 Claude Code 干活**：你发消息、她思考、读文件、写代码、跑命令、上网查、派子任务、压缩上下文、等你回答、完成、出错，各有一套动作和台词。好几个 Code 会话同时干活时，她身边会出现每个会话的小卡片。
 - **显示额度**：名牌下面显示 Claude 的 5 小时 / 每周剩余额度，可选文字或额度条。
 - **可以拖、可以扔**：按住拖动时带弹性地跟着鼠标，快速松手能把她扔出去，碰到窗口边会反弹，落地时 Q 弹一下（落得越快压得越深）、再滑一段。
